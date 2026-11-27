@@ -1,5 +1,6 @@
 import base from '../grammar.js';
 import { comma_list, optional_parenthesis, wrapped_in_parenthesis, make_keyword, paren_list, canonicalOrder } from '../grammar/helpers.js';
+import { OP_OTHER_TOKENS } from '../grammar/expressions.js';
 import mysql_create_rules from './grammar/create.js';
 import mysql_optimize_rules from './grammar/optimize.js';
 import mysql_load_data_rules from './grammar/load_data.js';
@@ -48,6 +49,31 @@ export default canonicalOrder(grammar(base, {
     ...dialect_alter_rules,
     ...dialect_legacy_rules,
 
+    // MySQL `#` line comments (upstream issue #29). The ANSI base only
+    // accepts `--` comments, and its operator lists contain `#` (plus the
+    // PostgreSQL-only `#>` / `#>>` / `##` / `#-` / `?#` operators), so a `#`
+    // comment would lex as an operator and fail to parse. Both halves are
+    // needed: the comment rule so `#...` lexes as a comment, and the
+    // operator overrides so a bare `#` can never win the longest-match tie
+    // against it. MariaDB inherits both overrides from MySQL.
+    comment: _ => /(--|#).*/,
+
+    op_other: _ => token(choice(...OP_OTHER_TOKENS.filter((t) => !t.includes('#')))),
+
+    // Mirrors the base op_unary_other list with the '#' entry removed.
+    op_unary_other: $ => token(
+      choice(
+        '|/',
+        '||/',
+        '@',
+        '~',
+        '@-@',
+        '@@',
+        '?-',
+        '?|',
+        '!!',
+      ),
+    ),
 
     create_table: $ => prec.left(
       seq(

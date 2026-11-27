@@ -1,0 +1,101 @@
+================================================================================
+MySQL: # comment before a statement
+================================================================================
+
+# hello
+SELECT 1;
+
+--------------------------------------------------------------------------------
+
+(program
+  (comment)
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))))))
+
+================================================================================
+MySQL: # comments anywhere, including between statements
+================================================================================
+
+# hello
+SELECT 1; #hi
+#hi
+SELECT 2;
+
+--------------------------------------------------------------------------------
+
+(program
+  (comment)
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal)))))
+  (comment)
+  (comment)
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))))))
+
+================================================================================
+MySQL: # comment with no space after the hash
+================================================================================
+
+SELECT 1;#nospace
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal)))))
+  (comment))
+
+================================================================================
+MySQL: # inside a string literal is not a comment
+================================================================================
+
+SELECT '# foo' FROM bar;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier))))))
+
+================================================================================
+MySQL: empty # comment
+================================================================================
+
+#
+SELECT 1;
+
+--------------------------------------------------------------------------------
+
+(program
+  (comment)
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))))))
