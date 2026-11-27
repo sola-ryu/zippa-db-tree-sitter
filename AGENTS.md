@@ -331,6 +331,18 @@ npm run test:keywords         # Keyword and highlights.scm sync check
 npm run parse -- path/to/file.sql
 ```
 
+## Publishing to crates.io
+
+`cargo package` ships the gitignored `<dialect>/queries/highlights.bundled.scm`
+files (the `include` list matches them), and the Rust build needs them:
+`build.rs` panics when a dialect feature is enabled and its bundle is missing,
+because the `.crate` carries no `scripts/` for the Node fallback. Always run
+`node scripts/bundle-highlights.js` before `cargo package`, and package with
+`--allow-dirty` (the bundles are uncommitted build outputs). Never `cargo
+package` a tree without them: 0.1.0 shipped without them and did not compile
+with any dialect feature enabled.
+```
+
 ---
 
 ## Corpus test format
