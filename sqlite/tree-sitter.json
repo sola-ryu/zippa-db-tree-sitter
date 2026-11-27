@@ -14,16 +14,16 @@
     }
   ],
   "metadata": {
-    "version": "0.1.2",
+    "version": "0.1.0",
     "license": "MIT",
     "description": "Tree-sitter SQLite grammar (extends base SQL)",
     "authors": [
       {
-        "name": "relativelyunknown"
+        "name": "sola-ryu"
       }
     ],
     "links": {
-      "repository": "git+https://github.com/relativelyunknown/tree-sitter-sql-polyglot.git"
+      "repository": "git+https://github.com/sola-ryu/zippa-db-tree-sitter.git"
     }
   }
 }

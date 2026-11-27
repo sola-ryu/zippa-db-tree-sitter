@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  TREE_SITTER_REF: v0.27.1
+  TREE_SITTER_REF: v0.26.3
   # tools/coverage.py and tools/inventory.py use this CLI (the one setup-action installs, same pin)
   # instead of fetching tree-sitter-cli through npx.
   TREE_SITTER_BIN: tree-sitter
@@ -64,7 +64,7 @@ jobs:
             node scripts/changed-grammars.js "$PUSH_BEFORE" "$PUSH_AFTER"
           fi
 
-  # One job per grammar: the base and each of the 22 dialects is generated, tested and checked on
+  # One job per grammar: the base and each of the 4 dialects is generated, tested and checked on
   # its own runner, so one grammar's memory use or failure never affects another's. Only the
   # grammars `changes` selected run.
   # Raise max-parallel if the account's runner budget allows.

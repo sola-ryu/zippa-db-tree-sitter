@@ -36,9 +36,8 @@ architecture and the parent/child dependency chains.
 ### 2. Regenerate the parser
 
 `npm run generate[:<dialect>|:all|:force]`. [AGENTS.md](AGENTS.md#dev-workflow) has the full command
-list and explains the hash cache. A base grammar change affects all 22 parsers, so regenerate and test
-all of them. After changing a dialect, regenerate its children too (`databricks` after `spark` or
-`hive`, `mariadb` after `mysql`).
+list and explains the hash cache. A base grammar change affects all 5 parsers, so regenerate and test
+all of them. After changing a dialect, regenerate its children too (`mariadb` after `mysql`).
 
 ### 3. Run the tests
 
@@ -89,10 +88,13 @@ added to every dialect's `conflicts` array too.
 
 ## Adding a New SQL Dialect
 
+This fork does not add dialects — scope is fixed at the four zippa-db dialects (see AGENTS.md).
+The steps below document the mechanics, and are the reverse checklist for removing one.
+
 [AGENTS.md](AGENTS.md) has the full dialect architecture. In short:
 
 1. Create `<dialect>/grammar.js` using tree-sitter's `grammar(parent, overrides)` pattern.
-2. The parent is `grammar.js` (ANSI SQL base) or another dialect (e.g. Databricks extends Spark).
+2. The parent is `grammar.js` (ANSI SQL base) or another dialect (e.g. MariaDB extends MySQL).
 3. Add dialect-specific rule files in `<dialect>/grammar/`.
 4. Register the new grammar in `tree-sitter.json` under the `grammars` array.
 5. Add corpus tests in `<dialect>/test/corpus/`.
@@ -105,7 +107,7 @@ added to every dialect's `conflicts` array too.
    `parser.c`/`node-types.json` (gitignored on purpose; see `scripts/inflate-parsers.js`).
 8. Add the new dialect's name to `Cargo.toml`'s `[features]` list (one boolean feature per dialect,
    plus the `full` array) and to its `include` list, and to `setup.py`'s/`package.json`'s dialect-dir
-   lists, so it's compiled/packaged like the other 22. These aren't auto-generated; they mirror how
+   lists, so it's compiled/packaged like the other 4. These aren't auto-generated; they mirror how
    `DIALECT_DIRS` is hand-maintained in each of those files.
 
 ## Commit Messages
@@ -154,8 +156,9 @@ git push --tags
 ```
 
 Pushing the tag triggers `tag.yml`, which builds artifacts and opens a **draft** GitHub
-release. Publishing that draft (a separate, manual step on GitHub) is what fires
-`publish.yml` and actually pushes to npm, crates.io, and PyPI.
+release. Publishing is manual from there: `cargo publish` from the tagged commit (a crates.io
+token is required; there is no CI publishing workflow in this fork). The npm and PyPI packages
+are not published from this fork.
 
 ### Hotfixing an already-released line
 
@@ -171,8 +174,9 @@ version bump) into `main`, so it isn't lost once the next minor line branches of
 
 ## Docs site (local preview)
 
-The docs site (`docs/`) is a [VitePress](https://vitepress.dev/) site, deployed to GitHub Pages by
-`.github/workflows/pages.yml` on every push to `main`. `docs/index.md`, `docs/usage.md`,
+The docs site (`docs/`) is a [VitePress](https://vitepress.dev/) site, kept as a local preview
+only — it is not deployed anywhere for this fork (upstream's Pages workflow was removed, and
+the pages still describe all 22 upstream dialects). `docs/index.md`, `docs/usage.md`,
 `docs/changelog.md` and `docs/.vitepress/*` are written by hand. `docs/coverage.md` and
 `docs/downloads.md` are generated and gitignored, so don't commit them.
 

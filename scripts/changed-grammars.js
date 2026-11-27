@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Decides which CI jobs a change needs, so a PR touching one dialect does not regenerate all 23
+ * Decides which CI jobs a change needs, so a PR touching one dialect does not regenerate all 5
  * grammars.
  *
  *   node scripts/changed-grammars.js <base-sha> <head-sha>   # files changed between the two
@@ -37,9 +37,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 // Slow grammars first, so they start while the cheap ones fill the remaining runners.
 const ORDER = [
-  'base', 'spark', 'postgres', 'mysql', 'databricks', 'snowflake', 'bigquery', 'mariadb', 'sqlite',
-  'hive', 'oracle', 'db2', 'tsql', 'duckdb', 'trino', 'athena', 'redshift', 'clickhouse', 'flink',
-  'cockroachdb', 'spanner', 'teradata', 'hana',
+  'base', 'postgres', 'mysql', 'mariadb', 'sqlite',
 ];
 
 export function dialects() {

@@ -24,7 +24,7 @@ parses slowly or errors is an early warning that the operator wiring regressed.
 Usage:
   python tools/perf/glr_scan.py                 # generate + measure every grammar, write report
   python tools/perf/glr_scan.py --no-generate   # measure already-generated src/ only (fast)
-  python tools/perf/glr_scan.py --dialect clickhouse
+  python tools/perf/glr_scan.py --dialect postgres
   python tools/perf/glr_scan.py --json-only      # skip the markdown render
 
 Artifacts:
@@ -52,12 +52,9 @@ CLI = os.environ.get(
     "npx --yes --package=tree-sitter-cli@v0.27.1 -- tree-sitter",
 )
 
-# base + the 22 dialects, in the canonical order used by scripts/generate-all.js.
+# base + the 4 dialects, in the canonical order used by scripts/generate-all.js.
 DIALECTS = [
-    "base", "spark", "postgres", "mysql", "databricks", "snowflake", "bigquery",
-    "mariadb", "sqlite", "hive", "oracle", "db2", "tsql", "duckdb", "trino",
-    "athena", "redshift", "clickhouse", "flink", "cockroachdb", "spanner",
-    "teradata", "hana",
+    "base", "postgres", "mysql", "mariadb", "sqlite",
 ]
 
 # Warn thresholds (headline = parser.c bytes). Tuned above the current base
@@ -73,10 +70,7 @@ WARN_PEAK_RSS_MB = int(os.environ.get("GLR_WARN_RSS_MB", 6_000))
 STRESS_OPERATORS = {
     "_all": ["LIKE", "NOT LIKE", "RLIKE", "REGEXP", "SIMILAR TO", "NOT SIMILAR TO"],
     "postgres": ["ILIKE", "NOT ILIKE"],
-    "cockroachdb": ["ILIKE", "NOT ILIKE"],
-    "snowflake": ["ILIKE"],
     "sqlite": ["GLOB", "NOT GLOB", "MATCH", "NOT MATCH"],
-    "duckdb": ["ILIKE", "GLOB"],
 }
 
 

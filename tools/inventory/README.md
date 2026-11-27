@@ -11,7 +11,7 @@ happens to accept.
 ## Files
 
 `tools/inventory/<dialect>.yml`, optionally split into parts named `<dialect>.<part>.yml`
-(for example `snowflake.core.yml` and `snowflake.create.yml`). Parts are merged; a statement or
+(for example `mysql.core.yml` and `snowflake.create.yml`). Parts are merged; a statement or
 expression id may appear in only one of them. Every part repeats the header.
 
 ```yaml

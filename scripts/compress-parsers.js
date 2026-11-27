@@ -6,8 +6,8 @@
  *
  * Run after regenerating a grammar, then commit the updated .br file(s).
  *
- *   node scripts/compress-parsers.js                # base + all 22 dialects
- *   node scripts/compress-parsers.js hive spark ...  # only the named ones
+ *   node scripts/compress-parsers.js                # base + all 4 dialects
+ *   node scripts/compress-parsers.js postgres mysql ...  # only the named ones
  */
 
 import { brotliCompressSync, constants as zlibConstants } from 'zlib';
@@ -18,10 +18,7 @@ import { fileURLToPath } from 'url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const DIALECT_DIRS = [
-  'spark', 'postgres', 'mysql', 'databricks', 'snowflake', 'bigquery',
-  'mariadb', 'sqlite', 'hive', 'oracle', 'db2', 'tsql', 'duckdb', 'trino',
-  'athena', 'redshift', 'clickhouse', 'flink', 'cockroachdb', 'spanner',
-  'teradata', 'hana',
+  'postgres', 'mysql', 'mariadb', 'sqlite',
 ];
 
 const FILES = ['parser.c', 'node-types.json'];

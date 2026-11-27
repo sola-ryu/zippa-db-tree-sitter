@@ -3,11 +3,11 @@
  * Parallel wrapper around generate.js.
  *
  * Usage:
- *   node scripts/generate-all.js                # base + all 22 dialects
- *   node scripts/generate-all.js hive spark ...  # only the named dialects
+ *   node scripts/generate-all.js                # base + all 4 dialects
+ *   node scripts/generate-all.js postgres mysql ...  # only the named dialects
  *
  * Each dialect's grammar.js imports its parent's grammar.js SOURCE module
- * directly (e.g. spark/grammar.js does `import hive from '../hive/grammar.js'`)
+ * directly (e.g. mariadb/grammar.js does `import mysql from '../mysql/grammar.js'`)
  * and composes the merged grammar in-process before calling `tree-sitter
  * generate`; it never reads the parent's compiled src/parser.c. So there is
  * no ordering dependency between dialects at generation time, and running
@@ -39,18 +39,15 @@ try {
 }
 
 const DEFAULT_ALL = [
-  'base', 'spark', 'postgres', 'mysql', 'databricks', 'snowflake', 'bigquery',
-  'mariadb', 'sqlite', 'hive', 'oracle', 'db2', 'tsql', 'duckdb', 'trino',
-  'athena', 'redshift', 'clickhouse', 'flink', 'cockroachdb', 'spanner',
-  'teradata', 'hana',
+  'base', 'postgres', 'mysql', 'mariadb', 'sqlite',
 ];
 
 const names = process.argv.slice(2);
 const targets = names.length ? names : DEFAULT_ALL;
 
 // tree-sitter generate's LR table construction is memory-hungry for the
-// larger/more conflict-heavy dialects (spark, databricks, oracle measured
-// locally at 2.5-5.5GB RSS each while generating). CPU-count concurrency
+// larger/more conflict-heavy dialects (measured locally at 2.5-5.5GB RSS
+// each while generating). CPU-count concurrency
 // (4 on a standard GitHub-hosted runner, which also has ~16GB RAM) let 3-4
 // such processes run at once and exceed the runner's memory budget; the
 // OOM took down the whole runner VM rather than just the offending

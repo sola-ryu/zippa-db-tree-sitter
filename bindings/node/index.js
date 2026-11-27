@@ -8,7 +8,7 @@ const isBun = typeof process.versions.bun === "string";
 const require = isBun ? null : createRequire(import.meta.url);
 
 // node-gyp-build always resolves to the alphabetically first .node file,
-// which breaks with 23 targets. Mirror its search order for one exact name.
+// which breaks with 5 targets. Mirror its search order for one exact name.
 function loadTarget(targetName) {
   const candidates = [
     join(root, "build", "Release", `${targetName}.node`),
@@ -71,28 +71,10 @@ function lazyDialect(grammarName, targetName, getBunBinding, dir) {
   return dialect;
 }
 
-const sparkBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_spark_binding.node`) : null;
 const postgresBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_postgres_binding.node`) : null;
 const mysqlBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_mysql_binding.node`) : null;
-const databricksBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_databricks_binding.node`) : null;
-const snowflakeBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_snowflake_binding.node`) : null;
-const bigqueryBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_bigquery_binding.node`) : null;
 const mariadbBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_mariadb_binding.node`) : null;
 const sqliteBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_sqlite_binding.node`) : null;
-const hiveBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_hive_binding.node`) : null;
-const oracleBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_oracle_binding.node`) : null;
-const db2Bun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_db2_binding.node`) : null;
-const tsqlBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_tsql_binding.node`) : null;
-const duckdbBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_duckdb_binding.node`) : null;
-const trinoBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_trino_binding.node`) : null;
-const athenaBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_athena_binding.node`) : null;
-const redshiftBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_redshift_binding.node`) : null;
-const clickhouseBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_clickhouse_binding.node`) : null;
-const flinkBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_flink_binding.node`) : null;
-const cockroachdbBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_cockroachdb_binding.node`) : null;
-const spannerBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_spanner_binding.node`) : null;
-const teradataBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_teradata_binding.node`) : null;
-const hanaBun = isBun ? await import(`${root}/prebuilds/${process.platform}-${process.arch}/tree_sitter_sql_hana_binding.node`) : null;
 
 const binding = isBun
   // Support `bun build --compile` by being statically analyzable enough to find the .node file at build-time
@@ -115,27 +97,9 @@ for (const [prop, path] of queries) {
   lazyQuery(binding, prop, path);
 }
 
-export const spark = lazyDialect("spark_sql", "tree_sitter_sql_spark_binding", () => sparkBun, "spark");
 export const postgres = lazyDialect("postgres_sql", "tree_sitter_sql_postgres_binding", () => postgresBun, "postgres");
 export const mysql = lazyDialect("mysql_sql", "tree_sitter_sql_mysql_binding", () => mysqlBun, "mysql");
-export const databricks = lazyDialect("databricks_sql", "tree_sitter_sql_databricks_binding", () => databricksBun, "databricks");
-export const snowflake = lazyDialect("snowflake_sql", "tree_sitter_sql_snowflake_binding", () => snowflakeBun, "snowflake");
-export const bigquery = lazyDialect("bigquery_sql", "tree_sitter_sql_bigquery_binding", () => bigqueryBun, "bigquery");
 export const mariadb = lazyDialect("mariadb_sql", "tree_sitter_sql_mariadb_binding", () => mariadbBun, "mariadb");
 export const sqlite = lazyDialect("sqlite_sql", "tree_sitter_sql_sqlite_binding", () => sqliteBun, "sqlite");
-export const hive = lazyDialect("hive_sql", "tree_sitter_sql_hive_binding", () => hiveBun, "hive");
-export const oracle = lazyDialect("oracle_sql", "tree_sitter_sql_oracle_binding", () => oracleBun, "oracle");
-export const db2 = lazyDialect("db2_sql", "tree_sitter_sql_db2_binding", () => db2Bun, "db2");
-export const tsql = lazyDialect("tsql", "tree_sitter_sql_tsql_binding", () => tsqlBun, "tsql");
-export const duckdb = lazyDialect("duckdb_sql", "tree_sitter_sql_duckdb_binding", () => duckdbBun, "duckdb");
-export const trino = lazyDialect("trino_sql", "tree_sitter_sql_trino_binding", () => trinoBun, "trino");
-export const athena = lazyDialect("athena_sql", "tree_sitter_sql_athena_binding", () => athenaBun, "athena");
-export const redshift = lazyDialect("redshift_sql", "tree_sitter_sql_redshift_binding", () => redshiftBun, "redshift");
-export const clickhouse = lazyDialect("clickhouse_sql", "tree_sitter_sql_clickhouse_binding", () => clickhouseBun, "clickhouse");
-export const flink = lazyDialect("flink_sql", "tree_sitter_sql_flink_binding", () => flinkBun, "flink");
-export const cockroachdb = lazyDialect("cockroachdb_sql", "tree_sitter_sql_cockroachdb_binding", () => cockroachdbBun, "cockroachdb");
-export const spanner = lazyDialect("spanner_sql", "tree_sitter_sql_spanner_binding", () => spannerBun, "spanner");
-export const teradata = lazyDialect("teradata_sql", "tree_sitter_sql_teradata_binding", () => teradataBun, "teradata");
-export const hana = lazyDialect("hana_sql", "tree_sitter_sql_hana_binding", () => hanaBun, "hana");
 
 export default binding;

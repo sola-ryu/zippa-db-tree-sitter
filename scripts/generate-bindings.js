@@ -25,10 +25,7 @@ const CMAKE_VERSION = PKG.version;
 const CMAKE_HOMEPAGE_URL = PKG.repository.url;
 
 const DIALECT_DIRS = [
-  'spark', 'postgres', 'mysql', 'databricks', 'snowflake', 'bigquery',
-  'mariadb', 'sqlite', 'hive', 'oracle', 'db2', 'tsql', 'duckdb', 'trino',
-  'athena', 'redshift', 'clickhouse', 'flink', 'cockroachdb', 'spanner',
-  'teradata', 'hana',
+  'postgres', 'mysql', 'mariadb', 'sqlite',
 ];
 
 const DIALECTS = DIALECT_DIRS.map((dir) => {
@@ -37,12 +34,12 @@ const DIALECTS = DIALECT_DIRS.map((dir) => {
   return {
     dir,
     grammarName,
-    // e.g. "databricks_sql" -> "tree_sitter_databricks_sql"
+    // e.g. "postgres_sql" -> "tree_sitter_postgres_sql"
     cSymbol: `tree_sitter_${grammarName}`,
-    // Rust/JS/Python identifier suffix, e.g. "databricks"
+    // Rust/JS/Python identifier suffix, e.g. "postgres"
     ident: dir,
     upper: dir.toUpperCase(),
-    // PascalCase for Swift target/product names, e.g. "cockroachdb" -> "Cockroachdb"
+    // PascalCase for Swift target/product names, e.g. "mariadb" -> "Mariadb"
     pascal: dir[0].toUpperCase() + dir.slice(1),
   };
 });
@@ -93,7 +90,7 @@ pub const HIGHLIGHTS_QUERY_${d.upper}: &str = include_str!("../../${d.dir}/queri
 //! let code = r#"
 //! "#;
 //! let mut parser = tree_sitter::Parser::new();
-//! let language = tree_sitter_sql_polyglot::LANGUAGE;
+//! let language = zippa_db_tree_sitter::LANGUAGE;
 //! parser
 //!     .set_language(&language.into())
 //!     .expect("Error loading Sql parser");
@@ -388,7 +385,7 @@ const isBun = typeof process.versions.bun === "string";
 const require = isBun ? null : createRequire(import.meta.url);
 
 // node-gyp-build always resolves to the alphabetically first .node file,
-// which breaks with 23 targets. Mirror its search order for one exact name.
+// which breaks with 5 targets. Mirror its search order for one exact name.
 function loadTarget(targetName) {
   const candidates = [
     join(root, "build", "Release", \`\${targetName}.node\`),
@@ -662,7 +659,7 @@ PyMODINIT_FUNC PyInit__binding_${d.ident}(void) {
 
 // ── Python: bindings/python/tree_sitter_sql/__init__.py ─────────────────────
 // PEP 562 module-level __getattr__ imports each dialect's extension module
-// only on first access, instead of eagerly re-exporting all 22.
+// only on first access, instead of eagerly re-exporting all 4.
 {
   const reexports = DIALECTS.map((d) => `"language_${d.ident}": "_binding_${d.ident}",`).join('\n    ');
   const allNames = DIALECTS.map((d) => `"language_${d.ident}"`).join(',\n    ');

@@ -3,7 +3,7 @@
  * Hash-cached grammar generation.
  *
  * For the base grammar:   node scripts/generate.js
- * For a dialect grammar:  node scripts/generate.js databricks
+ * For a dialect grammar:  node scripts/generate.js postgres
  *
  * Each grammar generates into its own src/ directory by running
  * tree-sitter generate from within the grammar's directory.
@@ -60,7 +60,7 @@ function hashDir(dir) {
 }
 
 // Determine which grammar to generate.
-// Argument can be a dialect name ("databricks") or omitted (base grammar).
+// Argument can be a dialect name ("postgres") or omitted (base grammar).
 const dialect = process.argv[2] || null;
 const grammarDir = dialect ? join(ROOT, dialect) : ROOT;
 const grammarFile = 'grammar.js';
@@ -80,15 +80,10 @@ const entryHash = readFileSync(grammarPath, 'utf8');
 
 // Ancestor chains: a child grammar must regenerate when ANY file in a parent
 // grammar changes; both the parent's grammar.js entry point and its
-// grammar/*.js rule modules (a hive/grammar/ change flows into spark and
-// databricks via grammar(base, …) composition at generation time).
+// grammar/*.js rule modules (a mysql/grammar/ change flows into mariadb
+// via grammar(base, …) composition at generation time).
 const PARENTS = {
-  spark: ['hive'],
-  databricks: ['spark', 'hive'],
   mariadb: ['mysql'],
-  athena: ['trino'],
-  cockroachdb: ['postgres'],
-  spanner: ['bigquery'],
 };
 
 const parentHashes = [];

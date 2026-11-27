@@ -1,4 +1,4 @@
-module github.com/relativelyunknown/tree-sitter-sql-polyglot
+module github.com/sola-ryu/zippa-db-tree-sitter
 
 go 1.23
 

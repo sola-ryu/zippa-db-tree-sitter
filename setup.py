@@ -29,10 +29,7 @@ class Build(build):
 
 
 DIALECT_DIRS = [
-    "spark", "postgres", "mysql", "databricks", "snowflake", "bigquery",
-    "mariadb", "sqlite", "hive", "oracle", "db2", "tsql", "duckdb", "trino",
-    "athena", "redshift", "clickhouse", "flink", "cockroachdb", "spanner",
-    "teradata", "hana",
+    "postgres", "mysql", "mariadb", "sqlite",
 ]
 
 

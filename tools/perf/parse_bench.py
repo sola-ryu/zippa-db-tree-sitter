@@ -33,7 +33,7 @@ least polluted by scheduler noise.
 
 Usage:
   python tools/perf/parse_bench.py                  # bench every grammar, write artifacts
-  python tools/perf/parse_bench.py --dialect duckdb
+  python tools/perf/parse_bench.py --dialect postgres
   python tools/perf/parse_bench.py --check          # CI gate: fail on throughput regression
   python tools/perf/parse_bench.py --no-stress      # real-workload numbers only
   python tools/perf/parse_bench.py --repeats 9      # more samples per file
@@ -67,10 +67,7 @@ CLI = os.environ.get(
 
 # Same list, same order as tools/perf/glr_scan.py and scripts/generate-all.js.
 DIALECTS = [
-    "base", "spark", "postgres", "mysql", "databricks", "snowflake", "bigquery",
-    "mariadb", "sqlite", "hive", "oracle", "db2", "tsql", "duckdb", "trino",
-    "athena", "redshift", "clickhouse", "flink", "cockroachdb", "spanner",
-    "teradata", "hana",
+    "base", "postgres", "mysql", "mariadb", "sqlite",
 ]
 
 # Size of the assembled real-workload input. Big enough that per-parse fixed costs

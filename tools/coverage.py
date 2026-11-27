@@ -28,7 +28,7 @@ Score = Σ weight(implemented) / Σ weight(applicable, observable).
 Usage:
   python tools/coverage.py                     # score + write artifacts
   python tools/coverage.py --check             # CI gate (regressions / new suspects / purity)
-  python tools/coverage.py --dialect duckdb    # single dialect (+ base)
+  python tools/coverage.py --dialect postgres  # single dialect (+ base)
   python tools/coverage.py --skip-missing      # ignore dialects without parsers
   python tools/coverage.py --skip-corroborator antlr   # run without a corroborator
 
@@ -75,7 +75,11 @@ editLink: false
 
 TS_BIN = os.environ.get(
     "TREE_SITTER_BIN",
-    "npx --yes --package=tree-sitter-cli@v0.27.1 -- tree-sitter",
+    # Pinned to the CLI version this fork generates with (see package.json
+    # devDependencies and .github/workflows/ci.yml TREE_SITTER_REF): the
+    # 0.27.1 default mis-parses large batches against 0.26.3-generated
+    # parsers (inventory --check reports hundreds of phantom regressions).
+    "npx --yes --package=tree-sitter-cli@v0.26.3 -- tree-sitter",
 )
 
 
@@ -91,20 +95,12 @@ TS_BIN = os.environ.get(
 
 SQLGLOT_DIALECT = {
     "base": None, "postgres": "postgres", "mysql": "mysql", "mariadb": "mysql",
-    "tsql": "tsql", "oracle": "oracle", "sqlite": "sqlite", "hive": "hive",
-    "spark": "spark", "databricks": "databricks", "snowflake": "snowflake",
-    "bigquery": "bigquery", "redshift": "redshift", "trino": "trino",
-    "athena": "athena", "duckdb": "duckdb", "clickhouse": "clickhouse",
-    "teradata": "teradata",
+    "sqlite": "sqlite",
 }
 
 SQLFLUFF_DIALECT = {
     "base": "ansi", "postgres": "postgres", "mysql": "mysql", "mariadb": "mariadb",
-    "tsql": "tsql", "oracle": "oracle", "db2": "db2", "sqlite": "sqlite",
-    "hive": "hive", "spark": "sparksql", "databricks": "databricks",
-    "snowflake": "snowflake", "bigquery": "bigquery", "redshift": "redshift",
-    "trino": "trino", "athena": "athena", "duckdb": "duckdb",
-    "clickhouse": "clickhouse", "teradata": "teradata",
+    "sqlite": "sqlite",
 }
 
 # pglast is the real PostgreSQL parser (libpg_query); use it only where the SQL

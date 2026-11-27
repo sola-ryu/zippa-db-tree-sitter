@@ -39,10 +39,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const DIALECT_DIRS = [
-  'spark', 'postgres', 'mysql', 'databricks', 'snowflake', 'bigquery',
-  'mariadb', 'sqlite', 'hive', 'oracle', 'db2', 'tsql', 'duckdb', 'trino',
-  'athena', 'redshift', 'clickhouse', 'flink', 'cockroachdb', 'spanner',
-  'teradata', 'hana',
+  'postgres', 'mysql', 'mariadb', 'sqlite',
 ];
 
 // '' is the base grammar at the repo root.

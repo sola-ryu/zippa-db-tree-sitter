@@ -1,10 +1,13 @@
-# tree-sitter-sql-polyglot: Architecture Guide
+# zippa-db-tree-sitter: Architecture Guide
 
 ## What this repo is
 
-A tree-sitter SQL parser forked from DerekStride/tree-sitter-sql. Upstream ships a "permissive"
-SQL grammar that mixes PostgreSQL, Hive/Spark, MySQL and MariaDB syntax into one compiled parser.
-This fork splits that into a strict ANSI SQL base and 22 dialect grammars, each compiled on its own.
+A narrow fork of [RelativelyUnknown/tree-sitter-sql-polyglot](https://github.com/RelativelyUnknown/tree-sitter-sql-polyglot)
+(itself forked from DerekStride/tree-sitter-sql), kept for [zippa-db](https://github.com/Alanaktion/zippa-db)'s
+per-engine SQL highlighting. Upstream splits its grammar into a strict ANSI SQL base and 22 dialect
+grammars, each compiled on its own; this fork keeps the base and four dialects — MySQL, MariaDB,
+PostgreSQL, SQLite — and drops the other eighteen. No new dialects will be added; scope is fixed
+at what zippa-db connects to.
 
 ---
 
@@ -12,33 +15,16 @@ This fork splits that into a strict ANSI SQL base and 22 dialect grammars, each 
 
 ```
 grammar.js                     ANSI SQL base, no dialect-specific rules
-  hive/grammar.js              LATERAL VIEW, STORED BY/AS, multi-table INSERT
-    spark/grammar.js           QUALIFY, PIVOT, scripting, Iceberg, VARIANT
-      databricks/grammar.js    Delta OPTIMIZE, Unity Catalog, COPY INTO
   postgres/grammar.js          COPY, VACUUM, PARTITION BY, extensions, policies
-    cockroachdb/grammar.js     AS OF SYSTEM TIME, UPSERT, BACKUP/RESTORE, multi-region DDL
   mysql/grammar.js             ENGINE=, CHARSET=, index hints, SHOW/DESCRIBE
     mariadb/grammar.js         temporal tables, system versioning, RETURNING, INVISIBLE columns
-  bigquery/grammar.js          INT64/STRUCT/ARRAY types, UNNEST, QUALIFY
-    spanner/grammar.js         INTERLEAVE IN PARENT, change streams, row deletion policies
-  trino/grammar.js             PREPARE/EXECUTE, MATCH_RECOGNIZE, ARRAY/MAP/ROW, lambdas
-    athena/grammar.js          UNLOAD TO s3, MSCK REPAIR TABLE, managed Iceberg
-  oracle/grammar.js            CONNECT BY, PL/SQL blocks, packages, cursors, MODEL
-  db2/grammar.js               SQL PL, modules, audit, federated objects, temporal queries
-  tsql/grammar.js              T-SQL scripting, APPLY, hints, temp tables
-  snowflake/grammar.js         scripting, FLATTEN, time travel, stages
   sqlite/grammar.js            AUTOINCREMENT, INDEXED BY, INSERT OR REPLACE
-  duckdb/grammar.js            FROM-first SELECT, EXCLUDE/REPLACE, lambdas, ASOF JOIN
-  redshift/grammar.js          DISTKEY/SORTKEY/DISTSTYLE, EXTERNAL SCHEMA, COPY/UNLOAD
-  clickhouse/grammar.js        ENGINE=, PREWHERE, FINAL, ARRAY JOIN, LIMIT BY, SAMPLE, SYSTEM
-  flink/grammar.js             connector DDL, WATERMARK FOR, window TVFs, temporal joins
-  teradata/grammar.js          SEL/DEL, PRIMARY INDEX, RANGE_N/CASE_N, COLLECT STATISTICS
-  hana/grammar.js              COLUMN/ROW tables, UPSERT WITH PRIMARY KEY, SQLScript
 ```
 
-Each dialect compiles to its own `<dialect>/src/parser.c`. Changing Databricks rules only requires
-regenerating `databricks/src/parser.c`; the base and sibling parsers are unaffected. Indentation
-above is the parent chain: regenerate a child dialect whenever its parent grammar changes.
+Each dialect compiles to its own `<dialect>/src/parser.c`. Changing MySQL rules only requires
+regenerating `mysql/src/parser.c` (and MariaDB's, which extends it); the base and sibling parsers
+are unaffected. Indentation above is the parent chain: regenerate a child dialect whenever its
+parent grammar changes.
 
 ---
 
@@ -81,7 +67,7 @@ queries/
   indents.scm                   # Indentation rules
 test/corpus/                    # Base SQL corpus tests
 
-<dialect>/                      # One directory per dialect, 22 of them
+<dialect>/                      # One directory per dialect, 4 of them
   grammar.js                    # grammar(parent, overrides): the dialect entry point
   grammar/                      # Dialect rule files, split by statement area
   src/parser.c                  # Generated independently from the base
@@ -124,8 +110,7 @@ docs/                           # VitePress site (index, changelog; coverage is 
                                 # committed inputs, and `changes` drops grammars whose marker exists (same for
                                 # the bindings). `node scripts/changed-grammars.js --fingerprints` prints them;
                                 # bump CACHE_VERSION in that script to rebuild everything.
-  pages.yml                     # Builds and deploys the docs site
-  publish.yml, tag.yml          # Release automation
+  tag.yml                       # Release artifacts (parser tarball on tag push)
 ```
 
 ---
@@ -196,8 +181,8 @@ dispatch list has to re-enumerate all base alternatives alongside the new ones.
    // In grammar/keywords.js (ANSI/base only):
    keyword_streaming: _ => make_keyword("streaming"),
 
-   // In spark/grammar.js (dialect-specific):
-   keyword_delta: _ => make_keyword("delta"),
+   // In postgres/grammar.js (dialect-specific):
+   keyword_ilike: _ => make_keyword("ilike"),
    ```
 
 5. Add the keyword to the right `highlights.scm`:
@@ -222,7 +207,11 @@ dispatch list has to re-enumerate all base alternatives alongside the new ones.
 
 ## How to add a new dialect
 
-Use `spark/grammar.js` as the canonical example of `grammar(base, overrides)`.
+This fork does not add dialects — scope is fixed at the four zippa-db dialects (MySQL,
+MariaDB, PostgreSQL, SQLite). The steps below are kept as documentation of how the dialect
+structure works, and as the reverse checklist for removing one.
+
+Use `postgres/grammar.js` as the canonical example of `grammar(base, overrides)`.
 
 1. Create the dialect directory:
    ```
@@ -237,7 +226,7 @@ Use `spark/grammar.js` as the canonical example of `grammar(base, overrides)`.
 
 2. Write `<dialect>/grammar.js`:
    ```javascript
-   import base from '../grammar.js'; // or '../spark/grammar.js' for Spark extensions
+   import base from '../grammar.js'; // or '../mysql/grammar.js' for MySQL extensions
    import my_create_rules from './grammar/create.js';
 
    export default grammar(base, {
@@ -273,7 +262,7 @@ Use `spark/grammar.js` as the canonical example of `grammar(base, overrides)`.
    ```
 
 4. Create `<dialect>/tree-sitter.json` with the grammar registration and metadata block.
-   `spark/tree-sitter.json` has the structure to copy.
+   `postgres/tree-sitter.json` has the structure to copy.
 
 5. Nothing to add to `package.json`: `npm run generate -- my_dialect` and `cd my_dialect && npx tree-sitter test`
    work for any dialect directory.
@@ -328,14 +317,14 @@ npm run generate:all
 
 # Generate individual parsers
 npm run generate              # base SQL
-npm run generate -- spark     # one dialect, by directory name (databricks depends on spark)
+npm run generate -- postgres  # one dialect, by directory name (mariadb depends on mysql)
 
 # Force regeneration (bypasses cache)
 npm run generate:force
 
 # Run tests
 npm run test:corpus           # base SQL corpus
-(cd spark && npx tree-sitter test)   # one dialect's corpus
+(cd postgres && npx tree-sitter test)   # one dialect's corpus
 npm run test:keywords         # Keyword and highlights.scm sync check
 
 # Debug a parse tree
@@ -391,7 +380,7 @@ artifact. `gh run download <run-id> -D /tmp/ci && node scripts/apply-ci-artifact
 parser build is needed to refresh the baseline.
 `tools/inventory-verify/*.json` holds the verdicts from re-reading suspect and unconfirmed probes against
 the docs; the report reads them, so keep the directory. Mark a statement `not-applicable` only with a
-reason checked against the vendor's reference. Db2 targets LUW 12.1.
+reason checked against the vendor's reference.
 
 ---
 
@@ -469,7 +458,7 @@ Non-ANSI, dialect-specific keywords belong in each dialect's own `grammar.js`, n
 grammar rules, and nothing else.
 
 - `grammar/keywords.js`: ANSI SQL keywords and keywords used by base grammar rules only
-- Dialect grammars (`spark/grammar.js`, `postgres/grammar.js`, etc.): define their own
+- Dialect grammars (`postgres/grammar.js`, `mysql/grammar.js`, etc.): define their own
   dialect-specific keywords directly in the `rules: { ... }` block
 - Inheritance flows base -> dialect only. Duplication across sibling dialects is acceptable
   and preferred over a shared keyword pool.
@@ -526,7 +515,7 @@ miss usages for two reasons:
    grammar.
 
 2. Orphan definitions. A keyword may be defined only in dialect A (say `postgres`) but used in
-   dialect B (say `databricks`) that does not inherit from A. Grep finds the usage, but the
+   dialect B (say `mysql`) that does not inherit from A. Grep finds the usage, but the
    definition only resolves at generation time. The reliable audit is to generate every dialect
    and let the `ReferenceError: Undefined symbol` errors surface the gaps.
 

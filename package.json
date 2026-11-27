@@ -1,7 +1,7 @@
 {
-  "name": "@relativelyunknown/tree-sitter-sql-polyglot",
-  "version": "0.1.2",
-  "description": "Tree-sitter SQL grammar: ANSI base plus 22 independently compiled dialect extensions (PostgreSQL, MySQL, MariaDB, Oracle, Db2, T-SQL, BigQuery, Snowflake, Redshift, Databricks, Spark, Hive, DuckDB, SQLite, Trino, Athena, ClickHouse, Flink, CockroachDB, Spanner, Teradata, SAP HANA)",
+  "name": "zippa-db-tree-sitter",
+  "version": "0.1.0",
+  "description": "Tree-sitter SQL grammar for zippa-db: ANSI base plus MySQL, MariaDB, PostgreSQL and SQLite dialect extensions",
   "main": "bindings/node",
   "types": "bindings/node",
   "scripts": {
@@ -10,7 +10,7 @@
     "generate:all": "node scripts/generate-all.js",
     "generate:force": "npx tree-sitter generate",
     "build": "node scripts/inflate-parsers.js && node-gyp-build",
-    "test:corpus": "npx tree-sitter test",
+    "test:corpus": "bash scripts/test-corpus.sh",
     "test:keywords": "bash scripts/test-keywords.sh",
     "coverage": "python tools/coverage.py",
     "bench": "python tools/perf/parse_bench.py",
@@ -27,7 +27,7 @@
     "docs:build": "npm run docs:prep && vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
-  "author": "relativelyunknown",
+  "author": "sola-ryu",
   "license": "MIT",
   "dependencies": {
     "node-addon-api": "^7.1.0",
@@ -37,7 +37,7 @@
     "commit-and-tag-version": "^12.0.0",
     "node-gyp": "^12.0.0",
     "prebuildify": "^6.0.0",
-    "tree-sitter-cli": "0.27.1",
+    "tree-sitter-cli": "0.26.3",
     "vitepress": "^1.6.4"
   },
   "peerDependencies": {
@@ -55,12 +55,12 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RelativelyUnknown/Tree-sitter-sql-polyglot.git"
+    "url": "git+https://github.com/sola-ryu/zippa-db-tree-sitter.git"
   },
   "bugs": {
-    "url": "https://github.com/RelativelyUnknown/Tree-sitter-sql-polyglot/issues"
+    "url": "https://github.com/sola-ryu/zippa-db-tree-sitter/issues"
   },
-  "homepage": "https://github.com/RelativelyUnknown/Tree-sitter-sql-polyglot#readme",
+  "homepage": "https://github.com/sola-ryu/zippa-db-tree-sitter#readme",
   "commit-and-tag-version": {
     "skip": {
       "tag": true
@@ -82,54 +82,18 @@
     "queries/*",
     "src/**",
     "tree-sitter.json",
-    "spark/src/**",
-    "spark/queries/highlights.bundled.scm",
     "postgres/src/**",
     "postgres/queries/highlights.bundled.scm",
     "mysql/src/**",
     "mysql/queries/highlights.bundled.scm",
-    "databricks/src/**",
-    "databricks/queries/highlights.bundled.scm",
-    "snowflake/src/**",
-    "snowflake/queries/highlights.bundled.scm",
-    "bigquery/src/**",
-    "bigquery/queries/highlights.bundled.scm",
     "mariadb/src/**",
     "mariadb/queries/highlights.bundled.scm",
     "sqlite/src/**",
-    "sqlite/queries/highlights.bundled.scm",
-    "hive/src/**",
-    "hive/queries/highlights.bundled.scm",
-    "oracle/src/**",
-    "oracle/queries/highlights.bundled.scm",
-    "db2/src/**",
-    "db2/queries/highlights.bundled.scm",
-    "tsql/src/**",
-    "tsql/queries/highlights.bundled.scm",
-    "duckdb/src/**",
-    "duckdb/queries/highlights.bundled.scm",
-    "trino/src/**",
-    "trino/queries/highlights.bundled.scm",
-    "athena/src/**",
-    "athena/queries/highlights.bundled.scm",
-    "redshift/src/**",
-    "redshift/queries/highlights.bundled.scm",
-    "clickhouse/src/**",
-    "clickhouse/queries/highlights.bundled.scm",
-    "flink/src/**",
-    "flink/queries/highlights.bundled.scm",
-    "cockroachdb/src/**",
-    "cockroachdb/queries/highlights.bundled.scm",
-    "spanner/src/**",
-    "spanner/queries/highlights.bundled.scm",
-    "teradata/src/**",
-    "teradata/queries/highlights.bundled.scm",
-    "hana/src/**",
-    "hana/queries/highlights.bundled.scm"
+    "sqlite/queries/highlights.bundled.scm"
   ],
   "allowScripts": {
     "esbuild@0.21.5": true,
-    "tree-sitter-cli@0.27.1": true,
+    "tree-sitter-cli@0.26.3": true,
     "tree-sitter@0.25.1": true
   }
 }

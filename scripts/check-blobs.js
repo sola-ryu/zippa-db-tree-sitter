@@ -4,7 +4,7 @@
  * grammar currently generates. Run after `tree-sitter generate`:
  *
  *   node scripts/check-blobs.js base
- *   node scripts/check-blobs.js snowflake
+ *   node scripts/check-blobs.js sqlite
  *
  * Decompresses the committed blob and compares bytes, so it does not depend on the Brotli
  * encoder producing identical output on every machine.
