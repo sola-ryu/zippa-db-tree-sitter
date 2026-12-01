@@ -1,6 +1,7 @@
 import base from '../grammar.js';
 import { comma_list, optional_parenthesis, wrapped_in_parenthesis, make_keyword, paren_list, canonicalOrder } from '../grammar/helpers.js';
 import { OP_OTHER_TOKENS } from '../grammar/expressions.js';
+import mysql_types_rules from './grammar/types.js';
 import mysql_create_rules from './grammar/create.js';
 import mysql_optimize_rules from './grammar/optimize.js';
 import mysql_load_data_rules from './grammar/load_data.js';
@@ -45,6 +46,7 @@ export default canonicalOrder(grammar(base, {
   ],
 
   rules: {
+    ...mysql_types_rules,
     ...dialect_transaction_rules,
     ...dialect_alter_rules,
     ...dialect_legacy_rules,
@@ -394,7 +396,9 @@ export default canonicalOrder(grammar(base, {
     // MySQL: override table_option to support ENGINE=
     table_option: $ => choice(
       seq($.keyword_default, $.keyword_character, $.keyword_set, $.identifier),
-      seq($.keyword_collate, $.identifier),
+      // MySQL allows COLLATE with or without '=' as a table option
+      // (CREATE TABLE ... COLLATE [=] utf8mb4_unicode_ci).
+      seq($.keyword_collate, optional('='), $.identifier),
       field('name', $.keyword_default),
       seq(
         field('name', choice($.keyword_engine, $.identifier, $._literal_string)),
@@ -593,6 +597,14 @@ export default canonicalOrder(grammar(base, {
     keyword_no_write_to_binlog: _ => token(prec(1, /[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]/)),
 
     keyword_auto_increment: _ => token(prec(1, make_keyword("auto_increment"))),
+    // Numeric-type signedness and the integer types the base grammar lacks.
+    // keyword_medium is prec(1) too, so MEDIUMINT resolves by longest-match
+    // at equal precedence rather than prefix-shadowing it.
+    keyword_unsigned:   _ => token(prec(1, make_keyword("unsigned"))),
+    keyword_signed:     _ => token(prec(1, make_keyword("signed"))),
+    keyword_zerofill:   _ => token(prec(1, make_keyword("zerofill"))),
+    keyword_tinyint:    _ => token(prec(1, make_keyword("tinyint"))),
+    keyword_mediumint:  _ => token(prec(1, make_keyword("mediumint"))),
     keyword_stored:         _ => token(prec(1, make_keyword("stored"))),
     keyword_virtual:        _ => token(prec(1, make_keyword("virtual"))),
     keyword_optimize:       _ => token(prec(1, make_keyword("optimize"))),
