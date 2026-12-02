@@ -70,7 +70,10 @@ const create_rules = {
 
   table_option: $ => choice(
     seq($.keyword_default, $.keyword_character, $.keyword_set, $.identifier),
-    seq($.keyword_collate, $.identifier),
+    // MySQL allows COLLATE with or without '=' as a table option
+    // (CREATE TABLE ... COLLATE [=] utf8mb4_unicode_ci). Kept in sync with
+    // the override in mysql/grammar.js, which is the effective definition.
+    seq($.keyword_collate, optional('='), $.identifier),
     field('name', $.keyword_default),
     seq(
       field('name', choice($.identifier, $._literal_string)),
