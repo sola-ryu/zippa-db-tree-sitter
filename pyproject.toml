@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "zippa-db-tree-sitter"
 description = "Tree-sitter SQL grammar for zippa-db: ANSI base plus MySQL, MariaDB, PostgreSQL and SQLite"
-version = "0.1.1"
+version = "0.1.2"
 keywords = ["incremental", "parsing", "tree-sitter", "sql"]
 classifiers = [
   "Intended Audience :: Developers",

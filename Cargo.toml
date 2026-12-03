@@ -1,7 +1,7 @@
 [package]
 name = "zippa-db-tree-sitter"
 description = "Tree-sitter SQL grammar for zippa-db: ANSI base plus MySQL, MariaDB, PostgreSQL and SQLite"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["sola-ryu"]
 license = "MIT"
 readme = "README.md"
