@@ -5,7 +5,16 @@
   (keyword_delayed)
   (keyword_high_priority)
   (keyword_low_priority)
+  (keyword_unsigned)
+  (keyword_signed)
+  (keyword_zerofill)
 ] @type.qualifier
+
+; MySQL integer types the ANSI base grammar does not have
+[
+  (keyword_tinyint)
+  (keyword_mediumint)
+] @type.builtin
 
 ; MySQL SHOW / DESCRIBE
 [

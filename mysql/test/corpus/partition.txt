@@ -68,8 +68,8 @@ CREATE TABLE users (id INT, region TINYINT) PARTITION BY LIST (region) (PARTITIO
             (keyword_int)))
         (column_definition
           name: (identifier)
-          custom_type: (object_reference
-            name: (identifier))))
+          type: (tinyint
+            (keyword_tinyint))))
       (table_partition_by
         (keyword_partition)
         (keyword_by)

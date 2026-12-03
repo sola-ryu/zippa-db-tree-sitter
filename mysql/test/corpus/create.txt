@@ -175,3 +175,96 @@ CREATE TABLE some_table(
       (table_option
         name: (keyword_engine)
         value: (identifier)))))
+
+================================================================================
+MySQL: CREATE TABLE with unsigned / signed integer types
+================================================================================
+
+CREATE TABLE t (
+  a BIGINT UNSIGNED,
+  b TINYINT(1) UNSIGNED,
+  c MEDIUMINT UNSIGNED ZEROFILL,
+  d INT SIGNED,
+  e DECIMAL(10,2) UNSIGNED,
+  f FLOAT UNSIGNED
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_table)
+      (object_reference
+        name: (identifier))
+      (column_definitions
+        (column_definition
+          name: (identifier)
+          type: (bigint
+            (keyword_bigint)
+            (keyword_unsigned)))
+        (column_definition
+          name: (identifier)
+          type: (tinyint
+            (keyword_tinyint)
+            size: (literal)
+            (keyword_unsigned)))
+        (column_definition
+          name: (identifier)
+          type: (mediumint
+            (keyword_mediumint)
+            (keyword_unsigned)
+            (keyword_zerofill)))
+        (column_definition
+          name: (identifier)
+          type: (int
+            (keyword_int)
+            (keyword_signed)))
+        (column_definition
+          name: (identifier)
+          type: (decimal
+            (keyword_decimal)
+            precision: (literal)
+            scale: (literal)
+            (keyword_unsigned)))
+        (column_definition
+          name: (identifier)
+          type: (float
+            (keyword_float)
+            (keyword_unsigned))))
+      (table_option
+        name: (keyword_engine)
+        value: (identifier))
+      (table_option
+        name: (keyword_default))
+      (table_option
+        name: (identifier)
+        value: (identifier))
+      (table_option
+        (keyword_collate)
+        (identifier)))))
+
+================================================================================
+MySQL: CREATE TABLE with COLLATE= table option
+================================================================================
+
+CREATE TABLE t2 (id INT) COLLATE=utf8mb4_unicode_ci;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_table)
+      (object_reference
+        name: (identifier))
+      (column_definitions
+        (column_definition
+          name: (identifier)
+          type: (int
+            (keyword_int))))
+      (table_option
+        (keyword_collate)
+        (identifier)))))
